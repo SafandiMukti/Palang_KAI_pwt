@@ -1,0 +1,62 @@
+name: Notifikasi Jadwal KA Selatan Purwokerto
+
+on:
+  schedule:
+    # 06:00 WIB = 23:00 UTC (kirim info jadwal kisaran 07:30 - 08:30 WIB)
+    - cron: '0 23 * * *'
+    # 14:00 WIB = 07:00 UTC (kirim info jadwal kisaran 15:30 - 16:30 WIB)
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Pilih slot jadwal untuk uji coba manual'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - pagi
+          - sore
+
+permissions:
+  contents: read
+
+jobs:
+  send-notification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tentukan slot & kirim notifikasi Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Opsional: ubah jika ingin menyetel ulang offset menit ke palang pintu Anda
+          OFFSET_BERANGKAT_SELATAN: '3'
+          OFFSET_DATANG_SELATAN: '3'
+          OFFSET_LANGSUNG: '2'
+          # Pilihan: 'semua_selatan' (berangkat + datang dari selatan) atau 'hanya_ke_selatan'
+          MODE_ARAH: 'semua_selatan'
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "0 23 * * *" ]; then
+              SLOT="pagi"
+            elif [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
+              SLOT="sore"
+            else
+              SLOT="auto"
+            fi
+          else
+            SLOT="${{ inputs.slot || 'auto' }}"
+          fi
+
+          echo "Menjalankan notifikasi untuk slot: $SLOT"
+          python3 scripts/notify_ka.py --slot "$SLOT"
