@@ -3,9 +3,9 @@ name: Notifikasi Jadwal KA Selatan Purwokerto
 on:
   schedule:
     # 06:00 WIB = 23:00 UTC (kirim info jadwal kisaran 07:30 - 08:30 WIB)
-    - cron: '0 23 * * *'
+    - cron: '53 22 * * *'
     # 14:00 WIB = 07:00 UTC (kirim info jadwal kisaran 15:30 - 16:30 WIB)
-    - cron: '0 7 * * *'
+    - cron: '53 6 * * *'
   workflow_dispatch:
     inputs:
       slot:
@@ -47,9 +47,9 @@ jobs:
           MODE_ARAH: 'semua_selatan'
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "0 23 * * *" ]; then
+            if [ "${{ github.event.schedule }}" = "53 22 * * *" ]; then
               SLOT="pagi"
-            elif [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
+            elif [ "${{ github.event.schedule }}" = "53 6 * * *" ]; then
               SLOT="sore"
             else
               SLOT="auto"
